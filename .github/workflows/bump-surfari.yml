@@ -1,0 +1,59 @@
+name: Bump surfari formula
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (empty = latest)"
+        required: false
+        default: ""
+  schedule:
+    # Daily: pick up new eidos-agi/surfari releases without cross-repo tokens
+    - cron: "17 15 * * *"
+  repository_dispatch:
+    types: [surfari-release]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || github.event.client_payload.tag || '' }}"
+          if [[ -z "$TAG" ]]; then
+            TAG="$(gh release view -R eidos-agi/surfari --json tagName -q .tagName)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Bump formula
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/bump-surfari.sh
+          ./scripts/bump-surfari.sh "${{ steps.tag.outputs.tag }}"
+
+      - name: Commit and push if changed
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet Formula/surfari.rb; then
+            echo "Formula already at v${VERSION}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/surfari.rb
+          git commit -m "surfari ${VERSION}"
+          git push
