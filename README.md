@@ -48,3 +48,10 @@ Or run the **Bump surfari formula** workflow (dispatch / daily / `repository_dis
 
 - `space-hog`
 - `apple-a-day`
+
+## Canonical formula name
+
+Use **`eidos-agi/tap/surfari`**. Do **not** use Homebrew core `agent-browser` for the Eidos channel (that package tracks vercel-labs / npm).
+
+Formula bumps: workflow **Bump surfari formula** (daily cron, `workflow_dispatch`, `repository_dispatch` type `surfari-release`).
+
