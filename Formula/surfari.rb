@@ -32,13 +32,27 @@ class Surfari < Formula
     end
   end
 
+  # Apache-2.0 §4: redistribute License (+ NOTICE) with Object form.
+  # Fetched as resources so the install sandbox does not need to chmod tap files.
+  resource "license" do
+    url "https://raw.githubusercontent.com/eidos-agi/surfari/main/LICENSE"
+    sha256 "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff"
+  end
+
+  resource "notice" do
+    url "https://raw.githubusercontent.com/eidos-agi/surfari/main/NOTICE"
+    sha256 "86bc36bfacd34e9d469581ac04147f49af4ff0325ae6440b32bd8aab2e3ec1a4"
+  end
+
   def install
     bin.install Dir["agent-browser-*"].first => "surfari"
 
-    # Apache-2.0 §4(a)/(d): include License and NOTICE with Object form
-    tap_root = Pathname.new(__FILE__).realpath.parent.parent
-    doc.install tap_root/"licenses/surfari/LICENSE"
-    doc.install tap_root/"licenses/surfari/NOTICE"
+    resource("license").stage do
+      doc.install Dir["*"].first => "LICENSE"
+    end
+    resource("notice").stage do
+      doc.install Dir["*"].first => "NOTICE"
+    end
   end
 
   def caveats

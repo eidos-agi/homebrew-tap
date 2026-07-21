@@ -6,7 +6,7 @@
 #   ./scripts/bump-surfari.sh v0.32.2      # pin tag
 #
 # Requires: curl, shasum (or sha256sum), gh (only when tag omitted).
-# Does not rewrite licenses/surfari/{LICENSE,NOTICE} — maintain those separately.
+# Refreshes LICENSE/NOTICE resource sha256s from main branch of the repo.
 set -euo pipefail
 
 REPO="${EIDOS_SURFARI_REPO:-eidos-agi/surfari}"
@@ -43,15 +43,12 @@ SHA_DARWIN_X64="$(fetch_sha agent-browser-darwin-x64)"
 SHA_LINUX_X64="$(fetch_sha agent-browser-linux-x64)"
 SHA_LINUX_ARM64="$(fetch_sha agent-browser-linux-arm64)"
 
-# Ensure license artifacts exist (Apache-2.0 redistribution)
-[[ -f "${ROOT}/licenses/surfari/LICENSE" ]] || {
-  echo "missing ${ROOT}/licenses/surfari/LICENSE" >&2
-  exit 1
-}
-[[ -f "${ROOT}/licenses/surfari/NOTICE" ]] || {
-  echo "missing ${ROOT}/licenses/surfari/NOTICE" >&2
-  exit 1
-}
+# Keep tap copies + formula resource digests in sync with main
+mkdir -p "${ROOT}/licenses/surfari"
+curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/LICENSE" -o "${ROOT}/licenses/surfari/LICENSE"
+curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/NOTICE" -o "${ROOT}/licenses/surfari/NOTICE"
+SHA_LICENSE="$(sha256_file "${ROOT}/licenses/surfari/LICENSE")"
+SHA_NOTICE="$(sha256_file "${ROOT}/licenses/surfari/NOTICE")"
 
 cat > "$FORMULA" <<EOF
 class Surfari < Formula
@@ -88,13 +85,26 @@ class Surfari < Formula
     end
   end
 
+  # Apache-2.0 §4: redistribute License (+ NOTICE) with Object form.
+  resource "license" do
+    url "https://raw.githubusercontent.com/${REPO}/main/LICENSE"
+    sha256 "${SHA_LICENSE}"
+  end
+
+  resource "notice" do
+    url "https://raw.githubusercontent.com/${REPO}/main/NOTICE"
+    sha256 "${SHA_NOTICE}"
+  end
+
   def install
     bin.install Dir["agent-browser-*"].first => "surfari"
 
-    # Apache-2.0 §4(a)/(d): include License and NOTICE with Object form
-    tap_root = Pathname.new(__FILE__).realpath.parent.parent
-    doc.install tap_root/"licenses/surfari/LICENSE"
-    doc.install tap_root/"licenses/surfari/NOTICE"
+    resource("license").stage do
+      doc.install Dir["*"].first => "LICENSE"
+    end
+    resource("notice").stage do
+      doc.install Dir["*"].first => "NOTICE"
+    end
   end
 
   def caveats
@@ -126,4 +136,6 @@ end
 EOF
 
 echo "Wrote ${FORMULA} for ${VERSION}"
-echo "Review, then: git add Formula/surfari.rb && git commit -m \"surfari ${VERSION}\""
+echo "LICENSE sha256=${SHA_LICENSE}"
+echo "NOTICE  sha256=${SHA_NOTICE}"
+echo "Review, then: git add Formula/surfari.rb licenses/surfari && git commit -m \"surfari ${VERSION}\""
