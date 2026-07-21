@@ -20,7 +20,18 @@ brew upgrade surfari     # brew-native upgrade path
 
 This channel downloads GitHub release assets (`agent-browser-*`) and renames them to **`surfari`**. It does **not** use npm.
 
-See also: [eidos-agi/surfari docs/EIDOS_UPGRADE.md](https://github.com/eidos-agi/surfari/blob/main/docs/EIDOS_UPGRADE.md)
+### License (Apache-2.0 redistribution)
+
+Upstream **agent-browser** is **Apache License 2.0** (Copyright 2025 Vercel Inc.). Eidos repackages release binaries under the product name Surfari.
+
+The formula ships:
+
+- `$(brew --prefix surfari)/share/doc/surfari/LICENSE` — full Apache-2.0 text  
+- `$(brew --prefix surfari)/share/doc/surfari/NOTICE` — attribution (Vercel + Eidos packaging)
+
+Tap copies live under [`licenses/surfari/`](./licenses/surfari/). See also upstream [NOTICE](https://github.com/eidos-agi/surfari/blob/main/NOTICE) and [docs/EIDOS_UPGRADE.md](https://github.com/eidos-agi/surfari/blob/main/docs/EIDOS_UPGRADE.md).
+
+“Vercel” / “agent-browser” marks are for attribution only; no endorsement is implied.
 
 ### Maintainers
 

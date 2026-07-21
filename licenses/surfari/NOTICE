@@ -1,0 +1,33 @@
+Surfari (Eidos packaging of agent-browser)
+==========================================
+
+This distribution installs prebuilt binaries of agent-browser under the
+product name "surfari". The software is licensed under the Apache License,
+Version 2.0. A copy of the License is included as LICENSE in this package.
+
+Upstream project
+----------------
+  Name:       agent-browser
+  Homepage:   https://agent-browser.dev
+  Source:     https://github.com/vercel-labs/agent-browser
+  Copyright:  Copyright 2025 Vercel Inc.
+  License:    Apache License, Version 2.0
+
+Eidos-AGI fork / packaging
+--------------------------
+  Name:       Surfari (product / PATH name)
+  Source:     https://github.com/eidos-agi/surfari
+  Packaging:  https://github.com/eidos-agi/homebrew-tap (Homebrew formula)
+  Notes:      Release assets retain the upstream cargo binary basename
+              (agent-browser-<platform>). Installers rename the asset to
+              "surfari". This packaging does not use the npm distribution
+              channel for the Eidos release channel.
+
+Trademarks
+----------
+  "Vercel", "agent-browser", and related marks are property of their
+  respective owners. Use of those names is for attribution of the
+  upstream work only and does not imply endorsement.
+
+This NOTICE file is provided for attribution. It does not modify the
+License.

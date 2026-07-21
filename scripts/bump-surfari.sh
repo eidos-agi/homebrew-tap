@@ -6,6 +6,7 @@
 #   ./scripts/bump-surfari.sh v0.32.2      # pin tag
 #
 # Requires: curl, shasum (or sha256sum), gh (only when tag omitted).
+# Does not rewrite licenses/surfari/{LICENSE,NOTICE} — maintain those separately.
 set -euo pipefail
 
 REPO="${EIDOS_SURFARI_REPO:-eidos-agi/surfari}"
@@ -42,6 +43,16 @@ SHA_DARWIN_X64="$(fetch_sha agent-browser-darwin-x64)"
 SHA_LINUX_X64="$(fetch_sha agent-browser-linux-x64)"
 SHA_LINUX_ARM64="$(fetch_sha agent-browser-linux-arm64)"
 
+# Ensure license artifacts exist (Apache-2.0 redistribution)
+[[ -f "${ROOT}/licenses/surfari/LICENSE" ]] || {
+  echo "missing ${ROOT}/licenses/surfari/LICENSE" >&2
+  exit 1
+}
+[[ -f "${ROOT}/licenses/surfari/NOTICE" ]] || {
+  echo "missing ${ROOT}/licenses/surfari/NOTICE" >&2
+  exit 1
+}
+
 cat > "$FORMULA" <<EOF
 class Surfari < Formula
   desc "Eidos-AGI browser automation CLI (Surfari)"
@@ -50,8 +61,10 @@ class Surfari < Formula
   license "Apache-2.0"
 
   # Prebuilt release assets still use the upstream cargo name agent-browser-*.
-  # This formula installs them as \`surfari\` (product name).
+  # This formula installs them as \`surfari\` (product name) and ships LICENSE +
+  # NOTICE for Apache-2.0 redistribution compliance.
   # See: https://github.com/${REPO}/blob/main/docs/EIDOS_UPGRADE.md
+  #      https://github.com/${REPO}/blob/main/NOTICE
 
   on_macos do
     on_arm do
@@ -77,10 +90,20 @@ class Surfari < Formula
 
   def install
     bin.install Dir["agent-browser-*"].first => "surfari"
+
+    # Apache-2.0 §4(a)/(d): include License and NOTICE with Object form
+    tap_root = Pathname.new(__FILE__).realpath.parent.parent
+    doc.install tap_root/"licenses/surfari/LICENSE"
+    doc.install tap_root/"licenses/surfari/NOTICE"
   end
 
   def caveats
     <<~EOS
+      License: Apache-2.0 (upstream agent-browser / Vercel Inc.; Eidos packaging)
+      LICENSE and NOTICE:
+        #{doc}/LICENSE
+        #{doc}/NOTICE
+
       This is the Eidos-AGI Surfari channel (GitHub release binaries), not the
       Homebrew core formula \`agent-browser\` (vercel-labs / npm).
 
@@ -94,6 +117,10 @@ class Surfari < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/surfari --version")
+    assert_predicate doc/"LICENSE", :exist?
+    assert_predicate doc/"NOTICE", :exist?
+    assert_match "Apache", (doc/"LICENSE").read
+    assert_match "Vercel", (doc/"NOTICE").read
   end
 end
 EOF
