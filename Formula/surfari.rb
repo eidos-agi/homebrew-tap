@@ -5,8 +5,10 @@ class Surfari < Formula
   license "Apache-2.0"
 
   # Prebuilt release assets still use the upstream cargo name agent-browser-*.
-  # This formula installs them as `surfari` (product name).
+  # This formula installs them as `surfari` (product name) and ships LICENSE +
+  # NOTICE for Apache-2.0 redistribution compliance.
   # See: https://github.com/eidos-agi/surfari/blob/main/docs/EIDOS_UPGRADE.md
+  #      https://github.com/eidos-agi/surfari/blob/main/NOTICE
 
   on_macos do
     on_arm do
@@ -32,10 +34,20 @@ class Surfari < Formula
 
   def install
     bin.install Dir["agent-browser-*"].first => "surfari"
+
+    # Apache-2.0 §4(a)/(d): include License and NOTICE with Object form
+    tap_root = Pathname.new(__FILE__).realpath.parent.parent
+    doc.install tap_root/"licenses/surfari/LICENSE"
+    doc.install tap_root/"licenses/surfari/NOTICE"
   end
 
   def caveats
     <<~EOS
+      License: Apache-2.0 (upstream agent-browser / Vercel Inc.; Eidos packaging)
+      LICENSE and NOTICE:
+        #{doc}/LICENSE
+        #{doc}/NOTICE
+
       This is the Eidos-AGI Surfari channel (GitHub release binaries), not the
       Homebrew core formula `agent-browser` (vercel-labs / npm).
 
@@ -49,5 +61,9 @@ class Surfari < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/surfari --version")
+    assert_predicate doc/"LICENSE", :exist?
+    assert_predicate doc/"NOTICE", :exist?
+    assert_match "Apache", (doc/"LICENSE").read
+    assert_match "Vercel", (doc/"NOTICE").read
   end
 end
