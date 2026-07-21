@@ -33,7 +33,6 @@ class Surfari < Formula
   end
 
   # Apache-2.0 §4: redistribute License (+ NOTICE) with Object form.
-  # Fetched as resources so the install sandbox does not need to chmod tap files.
   resource "license" do
     url "https://raw.githubusercontent.com/eidos-agi/surfari/main/LICENSE"
     sha256 "014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff"
